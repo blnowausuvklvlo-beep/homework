@@ -1,0 +1,19 @@
+{
+  "name": "作业拍拍",
+  "short_name": "作业拍拍",
+  "description": "嵌套文件夹分类拍作业、保留目录结构批量导出 ZIP、直接分享给微信好友",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F5F7FA",
+  "theme_color": "#2563EB",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

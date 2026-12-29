@@ -1,0 +1,22 @@
+{
+  "name": "homework-cam-app",
+  "version": "1.0.0",
+  "private": true,
+  "description": "作业拍拍 - 嵌套文件夹分类、拍照直存、保留目录结构批量导出 ZIP、直接分享至微信好友的 Android 混合应用",
+  "type": "module",
+  "scripts": {
+    "preview": "node scripts/preview-server.mjs",
+    "test": "node --test tests/zip.test.mjs tests/configure-android.test.mjs",
+    "android:configure": "node scripts/configure-android.mjs",
+    "android:setup": "npx cap add android && node scripts/configure-android.mjs && npx cap sync android",
+    "cap:sync": "npx cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/camera": "^6.1.0",
+    "@capacitor/core": "^6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0"
+  }
+}

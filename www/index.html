@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#2563EB" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>作业拍拍</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="stylesheet" href="./styles/app.css" />
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-left">
+        <button id="btn-back" class="icon-btn hidden" type="button" aria-label="返回上一级">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="header-title-wrap">
+          <h1 id="header-title" class="header-title">全部作业</h1>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-toggle-select" class="text-btn" type="button">多选</button>
+        <button id="btn-header-export" class="icon-btn" type="button" aria-label="导出ZIP" title="导出ZIP">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable Breadcrumb Bar -->
+    <nav id="breadcrumb-bar" class="breadcrumb-bar" aria-label="文件夹路径"></nav>
+
+    <!-- Main Content -->
+    <main id="main-content" class="main-content">
+      <div id="stats-search-bar" class="stats-search-bar hidden">
+        <div id="folder-stats" class="folder-stats"></div>
+        <div class="search-box">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input id="search-input" type="search" placeholder="搜索本层名称/备注..." />
+        </div>
+      </div>
+
+      <!-- Folder Section -->
+      <section id="folders-section" class="content-section hidden">
+        <div class="section-header">
+          <span class="section-label">文件夹</span>
+        </div>
+        <div id="folders-grid" class="folders-grid"></div>
+      </section>
+
+      <!-- Photo Section -->
+      <section id="photos-section" class="content-section hidden">
+        <div class="section-header">
+          <span class="section-label">作业照片</span>
+          <span id="photos-hint" class="section-hint">长按可多选</span>
+        </div>
+        <div id="photos-grid" class="photos-grid"></div>
+      </section>
+
+      <!-- Empty State -->
+      <section id="empty-state" class="empty-state hidden">
+        <div class="empty-icon">
+          <svg viewBox="0 0 64 64" width="64" height="64" fill="none">
+            <rect x="6" y="16" width="52" height="38" rx="8" fill="#E0ECFF" stroke="#93C5FD" stroke-width="2"/>
+            <path d="M6 22a6 6 0 0 1 6-6h14l5 6h21a6 6 0 0 1 6 6v4H6V22z" fill="#BFDBFE"/>
+            <circle cx="32" cy="38" r="9" fill="#FFFFFF" stroke="#3B82F6" stroke-width="2.5"/>
+            <circle cx="32" cy="38" r="4" fill="#2563EB"/>
+          </svg>
+        </div>
+        <h2 id="empty-title" class="empty-title">这里还没有作业</h2>
+        <p id="empty-desc" class="empty-desc">先新建科目/周次文件夹分类，或直接打开相机拍作业存入这里</p>
+        <div class="empty-actions">
+          <button id="empty-btn-camera" class="btn btn-primary" type="button">拍作业</button>
+          <button id="empty-btn-folder" class="btn btn-secondary" type="button">新建文件夹</button>
+          <button id="empty-btn-import" class="btn btn-secondary" type="button">相册导入</button>
+        </div>
+      </section>
+
+      <!-- No Search Results -->
+      <section id="search-empty" class="empty-state hidden">
+        <p class="empty-desc">没有找到匹配的文件夹或作业照片</p>
+        <button id="btn-clear-search" class="btn btn-secondary" type="button">清除搜索</button>
+      </section>
+    </main>
+
+    <!-- Bottom Action Dock (Normal Mode) -->
+    <footer id="normal-dock" class="bottom-dock">
+      <button id="dock-new-folder" class="dock-btn" type="button">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+        <span>建文件夹</span>
+      </button>
+      <button id="dock-import" class="dock-btn" type="button">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <span>相册导入</span>
+      </button>
+      <button id="dock-camera" class="dock-camera-btn" type="button" aria-label="拍作业">
+        <span class="camera-btn-circle">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+        </span>
+        <span class="camera-btn-label">拍作业</span>
+      </button>
+      <button id="dock-export" class="dock-btn" type="button">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/></svg>
+        <span>导出ZIP</span>
+      </button>
+      <button id="dock-select" class="dock-btn" type="button">
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>批量管理</span>
+      </button>
+    </footer>
+
+    <!-- Bottom Batch Bar (Multi-select Mode) -->
+    <footer id="batch-bar" class="batch-bar hidden">
+      <div class="batch-info">
+        <span id="batch-count">已选 0 项</span>
+        <button id="batch-select-all" class="link-btn" type="button">全选</button>
+      </div>
+      <div class="batch-actions">
+        <button id="batch-wechat" class="batch-btn batch-btn-wechat" type="button">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M8.5 3C4.36 3 1 5.91 1 9.5c0 2.02 1.07 3.82 2.75 5.01l-.7 2.49 2.72-1.36c.86.24 1.78.36 2.73.36.22 0 .44-.01.66-.02-.22-.58-.34-1.2-.34-1.85 0-3.23 3.04-5.85 6.8-5.85.3 0 .6.02.89.05C15.72 5.26 12.42 3 8.5 3zm-2.5 5a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm5 0a1 1 0 1 1 0 2 1 1 0 0 1 0-2zm4.62 1.5c-3.11 0-5.62 2.13-5.62 4.75S12.51 19 15.62 19c.73 0 1.43-.12 2.07-.34l2.11 1.05-.54-1.92C20.5 16.86 21.25 15.62 21.25 14.25c0-2.62-2.52-4.75-5.63-4.75zm-1.87 3.25a.75.75 0 1 1 0 1.5.75.75 0 0 1 0-1.5zm3.75 0a.75.75 0 1 1 0 1.5.75.75 0 0 1 0-1.5z"/></svg>
+          <span>微信好友</span>
+        </button>
+        <button id="batch-zip" class="batch-btn" type="button">导出ZIP</button>
+        <button id="batch-move" class="batch-btn" type="button">移动</button>
+        <button id="batch-delete" class="batch-btn batch-btn-danger" type="button">删除</button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Hidden File Inputs -->
+  <input id="input-import-gallery" type="file" accept="image/*" multiple class="hidden-input" />
+  <input id="input-fallback-camera" type="file" accept="image/*" capture="environment" class="hidden-input" />
+
+  <!-- Full-Screen Camera Overlay -->
+  <div id="camera-overlay" class="camera-overlay hidden" role="dialog" aria-modal="true" aria-label="拍作业相机">
+    <div class="camera-top-bar">
+      <button id="cam-btn-close" class="cam-icon-btn" type="button" aria-label="关闭相机">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+      <div class="cam-folder-pill">存入：<span id="cam-target-folder">全部作业</span></div>
+      <div class="cam-top-right">
+        <button id="cam-btn-torch" class="cam-icon-btn hidden" type="button" aria-label="闪光灯">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        </button>
+        <button id="cam-btn-grid" class="cam-icon-btn active" type="button" aria-label="网格线">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/><line x1="15" y1="3" x2="15" y2="21"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/></svg>
+        </button>
+        <button id="cam-btn-switch" class="cam-icon-btn" type="button" aria-label="切换摄像头">
+          <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0-4.4-3.6-8-8-8-2.5 0-4.7 1.1-6.2 2.9"/><polyline points="4 2 4 6 8 6"/><path d="M4 14c0 4.4 3.6 8 8 8 2.5 0 4.7-1.1 6.2-2.9"/><polyline points="20 22 20 18 16 18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="camera-stage">
+      <video id="camera-video" class="camera-video" autoplay playsinline muted></video>
+      <div id="camera-grid" class="camera-grid">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+      </div>
+      <div id="camera-flash" class="camera-flash"></div>
+      <div id="camera-error" class="camera-error hidden">
+        <p id="camera-error-msg">无法开启实时取景相机</p>
+        <div class="camera-error-actions">
+          <button id="cam-btn-native-fallback" class="btn btn-primary" type="button">使用系统相机拍照</button>
+          <button id="cam-btn-gallery-fallback" class="btn btn-secondary" type="button">从相册选择照片</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Burst Mode Strip -->
+    <div id="cam-burst-strip" class="cam-burst-strip hidden">
+      <div id="cam-burst-thumbs" class="cam-burst-thumbs"></div>
+      <button id="cam-burst-undo" class="cam-undo-btn" type="button">撤销上一张</button>
+    </div>
+
+    <div class="camera-bottom-bar">
+      <div class="cam-mode-switch">
+        <button id="cam-mode-single" class="cam-mode-btn active" type="button">单拍</button>
+        <button id="cam-mode-burst" class="cam-mode-btn" type="button">连拍</button>
+      </div>
+      <div class="cam-controls-row">
+        <button id="cam-btn-native-mini" class="cam-side-btn" type="button">系统相机</button>
+        <button id="cam-btn-shutter" class="cam-shutter-btn" type="button" aria-label="拍摄">
+          <span class="cam-shutter-inner"></span>
+        </button>
+        <button id="cam-btn-done" class="cam-done-btn" type="button">
+          完成<span id="cam-session-count" class="cam-count-badge hidden">0</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Post-Capture Quick Review Sheet (Single Shot) -->
+  <div id="review-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <h3 class="modal-title">确认作业照片</h3>
+        <button id="review-close" class="icon-btn" type="button" aria-label="取消">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="review-preview-wrap">
+          <img id="review-preview-img" class="review-preview-img" alt="拍摄预览" />
+        </div>
+        <div class="review-rotate-row">
+          <button id="review-rotate-left" class="btn btn-secondary btn-sm" type="button">↺ 左转90°</button>
+          <button id="review-rotate-right" class="btn btn-secondary btn-sm" type="button">↻ 右转90°</button>
+        </div>
+        <label class="field-label" for="review-name-input">照片名称</label>
+        <input id="review-name-input" class="text-input" type="text" maxlength="80" placeholder="例如：数学作业_第1页" />
+        <label class="field-label" for="review-note-input">备注（可选）</label>
+        <textarea id="review-note-input" class="text-area" rows="2" maxlength="300" placeholder="记录题号、订正说明等..."></textarea>
+      </div>
+      <div class="modal-footer modal-footer-3">
+        <button id="review-btn-retake" class="btn btn-secondary" type="button">重拍</button>
+        <button id="review-btn-save-more" class="btn btn-secondary" type="button">保存并继续</button>
+        <button id="review-btn-save" class="btn btn-primary" type="button">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Photo Viewer Modal -->
+  <div id="viewer-modal" class="viewer-overlay hidden" role="dialog" aria-modal="true">
+    <div class="viewer-header">
+      <button id="viewer-close" class="cam-icon-btn" type="button" aria-label="关闭预览">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="viewer-title-wrap">
+        <div id="viewer-title" class="viewer-title">照片</div>
+        <div id="viewer-meta" class="viewer-meta"></div>
+      </div>
+      <span id="viewer-counter" class="viewer-counter">1 / 1</span>
+    </div>
+
+    <div id="viewer-stage" class="viewer-stage">
+      <button id="viewer-prev" class="viewer-nav-btn viewer-prev" type="button" aria-label="上一张">‹</button>
+      <img id="viewer-img" class="viewer-img" alt="作业大图" />
+      <button id="viewer-next" class="viewer-nav-btn viewer-next" type="button" aria-label="下一张">›</button>
+    </div>
+
+    <div id="viewer-note-bar" class="viewer-note-bar hidden"></div>
+
+    <div class="viewer-dock">
+      <button id="viewer-rotate" class="viewer-action-btn" type="button">
+        <span>↻</span><span>旋转90°</span>
+      </button>
+      <button id="viewer-edit" class="viewer-action-btn" type="button">
+        <span>✎</span><span>重命名/备注</span>
+      </button>
+      <button id="viewer-wechat" class="viewer-action-btn viewer-action-wechat" type="button">
+        <span>💬</span><span>微信好友</span>
+      </button>
+      <button id="viewer-share" class="viewer-action-btn" type="button">
+        <span>↗</span><span>更多分享</span>
+      </button>
+      <button id="viewer-move" class="viewer-action-btn" type="button">
+        <span>📁</span><span>移动</span>
+      </button>
+      <button id="viewer-delete" class="viewer-action-btn viewer-action-danger" type="button">
+        <span>🗑</span><span>删除</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Create / Rename Folder Modal -->
+  <div id="folder-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="folder-modal-title" class="modal-title">新建文件夹</h3>
+        <button id="folder-modal-close" class="icon-btn" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field-label" for="folder-name-input">文件夹名称</label>
+        <input id="folder-name-input" class="text-input" type="text" maxlength="60" placeholder="例如：三年级数学 / 第1周作业" />
+        <label class="field-label">标签颜色</label>
+        <div id="folder-color-picker" class="color-picker"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="folder-modal-cancel" class="btn btn-secondary" type="button">取消</button>
+        <button id="folder-modal-submit" class="btn btn-primary" type="button">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Photo Edit Modal -->
+  <div id="photo-edit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">编辑照片信息</h3>
+        <button id="photo-edit-close" class="icon-btn" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <label class="field-label" for="photo-edit-name">名称</label>
+        <input id="photo-edit-name" class="text-input" type="text" maxlength="80" />
+        <label class="field-label" for="photo-edit-note">备注说明</label>
+        <textarea id="photo-edit-note" class="text-area" rows="3" maxlength="300" placeholder="添加备注（导出ZIP时可一并生成备注说明.txt）"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button id="photo-edit-cancel" class="btn btn-secondary" type="button">取消</button>
+        <button id="photo-edit-save" class="btn btn-primary" type="button">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Move Target Folder Tree Picker Modal -->
+  <div id="move-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <h3 id="move-modal-title" class="modal-title">移动到文件夹</h3>
+        <button id="move-modal-close" class="icon-btn" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="move-tree-list" class="folder-tree-list"></div>
+      </div>
+      <div class="modal-footer">
+        <button id="move-modal-cancel" class="btn btn-secondary" type="button">取消</button>
+        <button id="move-modal-confirm" class="btn btn-primary" type="button">移动到此处</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export ZIP Modal -->
+  <div id="zip-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="modal-title">批量导出 ZIP 压缩包</h3>
+        <button id="zip-modal-close" class="icon-btn" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="zip-summary" class="zip-summary"></div>
+        <div id="zip-config-area">
+          <label class="field-label" for="zip-filename-input">压缩包文件名</label>
+          <div class="zip-name-row">
+            <input id="zip-filename-input" class="text-input" type="text" maxlength="80" />
+            <span class="zip-ext">.zip</span>
+          </div>
+          <label id="zip-notes-option" class="checkbox-row hidden">
+            <input id="zip-include-notes" type="checkbox" checked />
+            <span>包含「备注说明.txt」（保留每张照片的备注）</span>
+          </label>
+        </div>
+        <div id="zip-progress-area" class="zip-progress-area hidden">
+          <div class="progress-track">
+            <div id="zip-progress-bar" class="progress-bar"></div>
+          </div>
+          <div id="zip-progress-text" class="progress-text">正在打包...</div>
+        </div>
+        <div id="zip-ready-area" class="zip-ready-area hidden">
+          <div class="zip-ready-badge">✓ 打包完成！<span id="zip-ready-size"></span></div>
+          <div class="zip-ready-actions">
+            <button id="zip-action-wechat" class="btn btn-wechat btn-block" type="button">发送给微信好友</button>
+            <button id="zip-action-save" class="btn btn-primary btn-block" type="button">保存到下载目录</button>
+            <button id="zip-action-share" class="btn btn-secondary btn-block" type="button">通过其他应用分享</button>
+          </div>
+        </div>
+      </div>
+      <div id="zip-modal-footer" class="modal-footer">
+        <button id="zip-modal-cancel" class="btn btn-secondary" type="button">取消</button>
+        <button id="zip-modal-start" class="btn btn-primary" type="button">开始打包</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Folder Action Sheet -->
+  <div id="sheet-backdrop" class="sheet-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="action-sheet">
+      <div id="sheet-title" class="sheet-title">文件夹操作</div>
+      <div id="sheet-buttons" class="sheet-buttons"></div>
+      <button id="sheet-cancel" class="sheet-cancel" type="button">取消</button>
+    </div>
+  </div>
+
+  <!-- Confirm Dialog -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card modal-card-sm">
+      <div class="modal-header">
+        <h3 id="confirm-title" class="modal-title">提示</h3>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message" class="confirm-message"></p>
+      </div>
+      <div class="modal-footer">
+        <button id="confirm-cancel" class="btn btn-secondary" type="button">取消</button>
+        <button id="confirm-ok" class="btn btn-primary" type="button">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
